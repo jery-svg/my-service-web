@@ -292,6 +292,21 @@
   // 처음 열 때는 아무 구도 골라져 있지 않게 둡니다.
   gu.selectedIndex = -1;
 
+  // https:// 로 열면 보안 경고가 나와서 http:// 로 여는 누리집 (2026-12-22에 열어 보고 확인)
+  const http로_여는_누리집 = [
+    "www.kdswc.or.kr",   // 강동종합사회복지관
+    "www.gangbuk.or.kr", // 구세군강북종합사회복지관
+    "www.happykd.or.kr", // 궁동종합사회복지관
+    "sinwc.org",         // 신월종합사회복지관
+    "uoscc.or.kr",       // 서울시립대학교종합사회복지관
+  ];
+
+  // 누리집을 여는 주소. 자료에 http:// 나 https:// 가 있으면 그대로 씁니다.
+  function 여는주소(누리집) {
+    if (/^https?:\/\//.test(누리집)) return 누리집;
+    return (http로_여는_누리집.includes(누리집) ? "http://" : "https://") + 누리집;
+  }
+
   // 칸 하나(주소, 전화 등)를 만듭니다.
   function 칸(이름, 내용) {
     const div = document.createElement("div");
@@ -342,7 +357,7 @@
     if (누리집) {
       const a = document.createElement("a");
       a.className = "web";
-      a.href = /^https?:\/\//.test(누리집) ? 누리집 : "https://" + 누리집;
+      a.href = 여는주소(누리집);
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.textContent = 누리집;
