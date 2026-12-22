@@ -59,6 +59,8 @@
     border-radius: 12px;
     color: var(--muted);
   }
+  /* 고른 구와 복지관 수: 카드 바로 위에 */
+  .count { margin: 0 0 14px; font-size: 1.2rem; font-weight: 700; }
   .cards {
     list-style: none;
     margin: 0;
@@ -166,6 +168,7 @@
     </select>
   </div>
   <p class="notice" id="notice">위 목록에서 구를 골라 주세요. 그 구의 종합사회복지관이 나옵니다.</p>
+  <p class="count" id="count" hidden></p>
   <ul class="cards" id="cards" hidden></ul>
   <p class="received"><!-- 받은 날 시작 -->자료 받은 날: 2026년 12월 22일<!-- 받은 날 끝 --></p>
 </main>
@@ -283,6 +286,7 @@
 
   const gu = document.getElementById("gu");
   const notice = document.getElementById("notice");
+  const count = document.getElementById("count");
   const cards = document.getElementById("cards");
 
   // 처음 열 때는 아무 구도 골라져 있지 않게 둡니다.
@@ -334,7 +338,7 @@
     } else {
       dl.append(칸("전화", ["전화번호 없음"]));
     }
-    // 누리집은 주소가 있는 곳만 보입니다. 새 창으로 엽니다.
+    // 누리집은 새 창으로 엽니다. 주소가 없는 곳은 "누리집 없음"을 글자로만 적습니다.
     if (누리집) {
       const a = document.createElement("a");
       a.className = "web";
@@ -343,6 +347,8 @@
       a.rel = "noopener noreferrer";
       a.textContent = 누리집;
       dl.append(칸("누리집", [a]));
+    } else {
+      dl.append(칸("누리집", ["누리집 없음"]));
     }
     li.append(h2, dl);
     return li;
@@ -352,6 +358,8 @@
   gu.addEventListener("change", function () {
     const 고른곳 = 복지관.filter(function (곳) { return 곳[1] === gu.value; });
     cards.replaceChildren(...고른곳.map(카드));
+    count.textContent = gu.value + " 복지관 " + 고른곳.length + "곳";
+    count.hidden = false;
     cards.hidden = false;
     notice.hidden = true;
   });
