@@ -301,6 +301,19 @@
     "uoscc.or.kr",       // 서울시립대학교종합사회복지관
   ];
 
+  // 눌러도 쓸모가 없어 "누리집 없음"으로 보이는 주소 (2026-12-22 결정, SPEC.md 5장)
+  // 주소로 견주므로, 자료에 새 주소가 오면 새 주소가 나옵니다.
+  const 쓰지_않는_누리집 = [
+    "www.bestbun3.org",       // 꿈의숲종합사회복지관: 없는 주소
+    "janganwelfare.modoo.at", // 장안종합사회복지관: 끝난 서비스
+  ];
+
+  // http://, https:// 와 맨 끝 / 는 떼고 견줍니다.
+  function 쓰는누리집(누리집) {
+    const 주소만 = 누리집.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+    return 쓰지_않는_누리집.includes(주소만) ? "" : 누리집;
+  }
+
   // 누리집을 여는 주소. 자료에 http:// 나 https:// 가 있으면 그대로 씁니다.
   function 여는주소(누리집) {
     if (/^https?:\/\//.test(누리집)) return 누리집;
@@ -336,7 +349,8 @@
   }
 
   function 카드(곳) {
-    const [이름, , 주소, 전화, 누리집] = 곳;
+    const [이름, , 주소, 전화, 받은누리집] = 곳;
+    const 누리집 = 쓰는누리집(받은누리집);
     const li = document.createElement("li");
     li.className = "card";
     const h2 = document.createElement("h2");
@@ -353,7 +367,7 @@
     } else {
       dl.append(칸("전화", ["전화번호 없음"]));
     }
-    // 누리집은 새 창으로 엽니다. 주소가 없는 곳은 "누리집 없음"을 글자로만 적습니다.
+    // 누리집은 새 창으로 엽니다. 주소가 없거나 쓰지 않기로 한 곳은 "누리집 없음"을 글자로만 적습니다.
     if (누리집) {
       const a = document.createElement("a");
       a.className = "web";
